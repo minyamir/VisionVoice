@@ -1,0 +1,22 @@
+# Virtual environment
+venv/
+
+# Environment variables
+.env
+
+# Logs
+logs/
+
+# Temporary files
+temp/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Model files
+*.pt
+
+# IDE files
+.vscode/
+.idea/

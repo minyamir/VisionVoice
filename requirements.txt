@@ -1,0 +1,88 @@
+# ==========================
+# FastAPI Backend
+# ==========================
+fastapi
+uvicorn[standard]
+python-dotenv
+pydantic
+loguru
+
+# ==========================
+# HTTP & API Communication
+# ==========================
+requests
+httpx
+
+# ==========================
+# Database - MongoDB
+# ==========================
+motor
+pymongo
+beanie
+
+# ==========================
+# Voice Processing
+# ==========================
+openai-whisper
+sounddevice
+edge-tts
+openwakeword
+
+# ==========================
+# Audio Processing
+# ==========================
+numpy
+scipy
+
+# ==========================
+# Computer Vision
+# ==========================
+opencv-python
+ultralytics
+easyocr
+pillow
+mss
+
+# ==========================
+# Desktop Automation
+# ==========================
+pyautogui
+pygetwindow
+pywinauto
+keyboard
+mouse
+pyperclip
+
+# ==========================
+# System Control
+# ==========================
+psutil
+
+# ==========================
+# Task Scheduling
+# ==========================
+schedule
+watchdog
+
+# ==========================
+# Utilities
+# ==========================
+tqdm
+numpy
+# Mobile Communication
+python-multipart
+
+# Real-time
+websockets
+
+# AI Vision Enhancement
+transformers
+accelerate
+
+# Image Processing
+imageio
+
+pydantic-settings
+
+# Use pygame to play the audio
+pygame
