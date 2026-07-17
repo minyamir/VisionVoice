@@ -19,6 +19,9 @@ class TextToSpeech:
 
         self.queue = queue.Queue()
 
+        # Remember the last spoken message
+        self.last_text = ""
+
         self.worker = threading.Thread(
             target=self._worker,
             daemon=True
@@ -36,9 +39,25 @@ class TextToSpeech:
 
     def speak(self, text):
         """
-        Add speech to the queue.
-        Camera continues running while speaking.
+        Speak only the latest message.
+        Ignore duplicates and remove outdated messages.
         """
+
+        # Don't repeat the same message
+        if text == self.last_text:
+            return
+
+        self.last_text = text
+
+        # Remove old queued messages
+        try:
+            while True:
+                self.queue.get_nowait()
+                self.queue.task_done()
+        except queue.Empty:
+            pass
+
+        # Queue the latest message
         self.queue.put(text)
 
     def _worker(self):
