@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 .\venv\Scripts\Activate.ps1      
 
 What happened during training?
@@ -198,3 +199,6 @@ Then roadmap:
 ➡ Face Recognition
 ➡ Full AI Agent Decision Layer
 ➡ FastAPI Backend
+=======
+Vision-Voice AI for person with disability
+>>>>>>> dc941cbaf5ffc1176ce5f471d94d3247a05d48e6
