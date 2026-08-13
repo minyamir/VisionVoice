@@ -86,3 +86,10 @@ pydantic-settings
 
 # Use pygame to play the audio
 pygame
+
+
+pyautogui
+
+pygetwindow
+
+pywin32

@@ -7,10 +7,14 @@ import os
 
 class VoiceService:
     """
-    Text To Speech service
+    Text To Speech service.
+
+    Uses Microsoft Edge TTS to generate speech
+    and pygame to play the generated audio.
     """
 
     def __init__(self):
+
         self.voice = "en-US-AriaNeural"
 
         pygame.mixer.init()
@@ -25,34 +29,78 @@ class VoiceService:
         filename = f"voice_{uuid.uuid4()}.mp3"
 
 
-        async def generate():
+        try:
 
-            communicate = edge_tts.Communicate(
-                text,
-                self.voice
+            # ----------------------------------------
+            # Generate speech
+            # ----------------------------------------
+
+            async def generate():
+
+                communicate = edge_tts.Communicate(
+                    text,
+                    self.voice
+                )
+
+                await communicate.save(
+                    filename
+                )
+
+
+            asyncio.run(
+                generate()
             )
 
-            await communicate.save(filename)
+
+            # ----------------------------------------
+            # Play speech
+            # ----------------------------------------
+
+            pygame.mixer.music.load(
+                filename
+            )
+
+            pygame.mixer.music.play()
 
 
-        asyncio.run(generate())
+            while pygame.mixer.music.get_busy():
+
+                pygame.time.Clock().tick(10)
 
 
-        pygame.mixer.music.load(filename)
-
-        pygame.mixer.music.play()
+            pygame.mixer.music.unload()
 
 
-        while pygame.mixer.music.get_busy():
+        except Exception as e:
 
-            pygame.time.Clock().tick(10)
+            print(
+                f"VOICE ERROR: {e}"
+            )
+
+            print(
+                "Voice generation failed."
+            )
 
 
-        pygame.mixer.music.unload()
+        finally:
+
+            # ----------------------------------------
+            # Delete temporary MP3
+            # ----------------------------------------
+
+            if os.path.exists(filename):
+
+                try:
+
+                    os.remove(filename)
+
+                except Exception:
+
+                    pass
 
 
-        os.remove(filename)
-
-
+# ------------------------------------------------
+# Global voice service
+# ------------------------------------------------
 
 voice_service = VoiceService()
