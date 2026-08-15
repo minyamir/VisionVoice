@@ -32,21 +32,21 @@ time.sleep(4)
 
 
 # ============================================================
-# STEP 2 — SEARCH FOR MOON
+# STEP 2 — SEARCH FOR NINECODE VIBE
 # ============================================================
 
-print("2. Searching for Moon...")
+print("2. Searching for NineCode Vibe...")
 
-found = telegram_search.search("Moon")
+found = telegram_search.search("NineCode Vibe")
 
 if not found:
 
-    print("ERROR: Moon chat could not be opened.")
+    print("ERROR: NineCode Vibe chat could not be opened.")
 
     exit()
 
 
-print("Moon chat opened successfully.")
+print("NineCode Vibe chat opened successfully.")
 
 # IMPORTANT:
 # Give Telegram time to switch from search
@@ -58,7 +58,7 @@ time.sleep(3)
 # STEP 3 — SEND MESSAGE
 # ============================================================
 
-message = "ene eferalehu ";
+message = "Hi my family! This is a test message from the Telegram automation script.";
 
 print(
     f"3. Sending message: {message}"
@@ -79,7 +79,7 @@ if sent:
 
     print("SUCCESS!")
     print("Telegram opened.")
-    print("Moon chat opened.")
+    print("NineCode Vibe chat opened.")
     print(f"Message '{message}' sent.")
 
 else:

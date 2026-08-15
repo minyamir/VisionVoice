@@ -1,0 +1,135 @@
+Yes. command_parser.py is the translator between the user's voice/text command and your automation system.
+
+For your VisionVoice-AI workflow, think of it like this:
+
+Your Voice
+   ↓
+Speech-to-Text
+   ↓
+"send a message to Moon saying hello Moon"
+   ↓
+command_parser.py
+   ↓
+{
+    "action": "telegram_send_message",
+    "chat": "Moon",
+    "message": "hello Moon"
+}
+   ↓
+Workflow / Action Executor
+   ↓
+Telegram
+   ↓
+Open Telegram
+   ↓
+Search Moon
+   ↓
+Open Moon chat
+   ↓
+Click message box
+   ↓
+Type "hello Moon"
+   ↓
+Press Enter
+What your current parser does
+
+For example, if speech-to-text gives:
+
+"send a message to Moon saying hello Moon how are you"
+
+Your parser returns:
+
+{
+    "action": "telegram_send_message",
+    "chat": "Moon",
+    "message": "hello Moon how are you"
+}
+
+So the parser doesn't actually open Telegram or send the message.
+
+It only understands:
+
+what action? → telegram_send_message
+which chat? → Moon
+what message? → hello Moon how are you
+Important for the workflow you want
+
+You said you want this:
+
+🎤 "Open Telegram"
+
+System:
+
+Open Telegram
+
+Then system says:
+
+🔊 "Telegram is open. Who should I message?"
+
+You say:
+
+🎤 "Moon"
+
+System:
+
+Search Moon
+Open Moon chat
+
+Then system says:
+
+🔊 "Moon chat is open. What would you like to send?"
+
+You say:
+
+🎤 "Hello Moon, how are you?"
+
+System:
+
+Click message input
+Type:
+Hello Moon, how are you?
+Press Enter
+
+That is a conversational workflow, and your current command_parser.py is not enough for that yet.
+
+Your current parser is designed more for a single complete command, such as:
+
+"Send a message to Moon saying hello"
+
+For the project you are building, I recommend we evolve it into:
+
+Voice
+ ↓
+Speech-to-text
+ ↓
+Command Parser
+ ↓
+Workflow Engine
+ ↓
+Telegram Service
+ ├── open.py
+ ├── search_chat.py
+ └── send_message.py
+
+And the parser should eventually understand commands like:
+
+open telegram
+message Moon
+send hello moon how are you
+open WhatsApp
+message Sara
+send I will call you later
+open Gmail
+send email to John
+
+So don't delete your current command_parser.py. It's a good starting point.
+
+The next important file is actually workflow_engine.py / action_executor.py, because that's where we connect:
+
+command_parser
+        ↓
+telegram_service.open()
+        ↓
+telegram_search.search(chat)
+        ↓
+telegram_message.send(message)
