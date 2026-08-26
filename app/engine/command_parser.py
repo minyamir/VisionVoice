@@ -7,6 +7,12 @@ class CommandParser:
 
     Currently supports Telegram commands such as:
 
+        open telegram
+
+        start telegram
+
+        launch telegram
+
         send a message to Moon saying hi
 
         send Telegram message to NineCode Vibe saying hello
@@ -24,13 +30,11 @@ class CommandParser:
                 "action": "unknown"
             }
 
-
         # ==================================================
         # Clean input
         # ==================================================
 
         text = text.strip()
-
 
         # ==================================================
         # TELEGRAM
@@ -42,7 +46,6 @@ class CommandParser:
 
             return telegram_result
 
-
         # ==================================================
         # UNKNOWN COMMAND
         # ==================================================
@@ -52,7 +55,6 @@ class CommandParser:
             "text": text
         }
 
-
     # ======================================================
     # TELEGRAM PARSER
     # ======================================================
@@ -60,11 +62,33 @@ class CommandParser:
     def _parse_telegram(self, text):
 
         # --------------------------------------------------
+        # OPEN TELEGRAM
+        #
+        # Examples:
+        #
+        # open telegram
+        # start telegram
+        # launch telegram
+        # --------------------------------------------------
+
+        if re.match(
+            r"^(open|start|launch)\s+telegram$",
+            text,
+            re.IGNORECASE
+        ):
+
+            return {
+                "action": "telegram_open"
+            }
+
+        # --------------------------------------------------
         # Pattern:
         #
         # send a message to Moon saying hello
         #
         # send Telegram message to Moon saying hello
+        #
+        # message Sara saying I will call you later
         # --------------------------------------------------
 
         pattern = re.compile(
@@ -81,15 +105,13 @@ class CommandParser:
             re.IGNORECASE
         )
 
-
         match = pattern.match(text)
-
 
         if match:
 
             chat_name = match.group(1).strip()
-            message = match.group(2).strip()
 
+            message = match.group(2).strip()
 
             return {
                 "action": "telegram_send_message",
@@ -97,11 +119,12 @@ class CommandParser:
                 "message": message
             }
 
-
         # --------------------------------------------------
         # Pattern:
         #
         # send Telegram message to Moon: hello
+        #
+        # send a message to Moon: hello
         # --------------------------------------------------
 
         pattern_colon = re.compile(
@@ -114,22 +137,19 @@ class CommandParser:
             re.IGNORECASE
         )
 
-
         match = pattern_colon.match(text)
-
 
         if match:
 
             chat_name = match.group(1).strip()
-            message = match.group(2).strip()
 
+            message = match.group(2).strip()
 
             return {
                 "action": "telegram_send_message",
                 "chat": chat_name,
                 "message": message
             }
-
 
         return None
 

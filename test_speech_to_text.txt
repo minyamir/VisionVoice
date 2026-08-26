@@ -1,0 +1,200 @@
+Perfect! 🎉 **Speech-to-text is working.**
+
+We now have two independently working pieces:
+
+### 1. Telegram conversational workflow ✅
+
+```text
+"open telegram"
+      ↓
+command_parser
+      ↓
+workflow_engine
+      ↓
+Telegram
+      ↓
+Moon
+      ↓
+message sent
+```
+
+### 2. Microphone + speech-to-text ✅
+
+```text
+🎤 Microphone
+      ↓
+speech_to_text.py
+      ↓
+"open telegram"
+```
+
+Now we combine them.
+
+## Next step: connect microphone → workflow
+
+We'll create a new test first. **Don't modify your working Telegram files.**
+
+Create in the project root:
+
+```text
+test_voice_workflow.py
+```
+
+Put this inside:
+
+```python id="m6e4b7"
+from app.services.speech.speech_to_text import speech_to_text
+from app.engine.command_parser import command_parser
+from app.engine.workflow_engine import workflow_engine
+
+
+print("--------------------------------")
+print("VisionVoice-AI Voice Workflow Test")
+print("--------------------------------")
+
+
+# ==========================================================
+# STEP 1 — LISTEN
+# ==========================================================
+
+print()
+print("ASSISTANT:")
+print("What would you like me to do?")
+
+
+voice_text = speech_to_text.listen()
+
+
+if not voice_text:
+
+    print()
+    print("No speech recognized.")
+    exit()
+
+
+# ==========================================================
+# STEP 2 — PARSE
+# ==========================================================
+
+print()
+print("VOICE TEXT:")
+print(voice_text)
+
+
+command = command_parser.parse(
+    voice_text
+)
+
+
+print()
+print("PARSED COMMAND:")
+print(command)
+
+
+# ==========================================================
+# STEP 3 — WORKFLOW
+# ==========================================================
+
+print()
+print("WORKFLOW EXECUTING...")
+
+
+result = workflow_engine.process(
+    command
+)
+
+
+print()
+print("WORKFLOW RESULT:")
+print(result)
+
+
+# ==========================================================
+# STEP 4 — ASSISTANT RESPONSE
+# ==========================================================
+
+print()
+print("ASSISTANT:")
+
+print(
+    result.get("response")
+)
+```
+
+### Run it
+
+```powershell id="2u8zsl"
+python test_voice_workflow.py
+```
+
+When it says:
+
+```text
+Listening...
+Speak now.
+```
+
+say:
+
+> **open telegram**
+
+The expected flow is:
+
+```text
+🎤 Listening...
+      ↓
+"open telegram"
+      ↓
+Speech-to-text
+      ↓
+command_parser
+      ↓
+{'action': 'telegram_open'}
+      ↓
+workflow_engine
+      ↓
+action_executor
+      ↓
+Telegram opens
+```
+
+You should eventually see:
+
+```text
+WORKFLOW RESULT:
+{'success': True, 'response': 'Telegram is open. Who should I message?'}
+
+ASSISTANT:
+Telegram is open. Who should I message?
+```
+
+### Important
+
+For this first combined test, **only say `open telegram`**.
+
+Don't say:
+
+> "Open Telegram and message Moon..."
+
+yet.
+
+We're deliberately proving the first link:
+
+```text
+🎤 → STT → Parser → Workflow → Telegram
+```
+
+Once that works, we'll make the assistant continuously listen so you can actually have:
+
+```text
+You:    Open Telegram
+AI:     Who should I message?
+
+You:    Moon
+AI:     What would you like to send?
+
+You:    Hello Moon, how are you?
+AI:     Message sent to Moon.
+```
+
+That's the next big milestone. 🚀

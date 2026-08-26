@@ -7,22 +7,23 @@ class WorkflowEngine:
     """
     Manages conversational workflows for VisionVoice-AI.
 
-    The WorkflowEngine keeps track of what the assistant
-    is currently waiting for.
-
-    Example:
+    Telegram conversation:
 
         open telegram
              ↓
-        waiting_for_chat
+        waiting_for_telegram_chat
              ↓
-        Moon
+        Search Moon
              ↓
-        waiting_for_message
+        Moon chat opened
+             ↓
+        waiting_for_telegram_message
              ↓
         Hello Moon
              ↓
         message sent
+             ↓
+        idle
     """
 
     def __init__(self):
@@ -34,7 +35,7 @@ class WorkflowEngine:
         self.state = "idle"
 
         # ==============================================
-        # Temporary Telegram information
+        # Current Telegram chat
         # ==============================================
 
         self.telegram_chat = None
@@ -52,11 +53,6 @@ class WorkflowEngine:
                 "success": False,
                 "response": "I did not understand that."
             }
-
-
-        action = command.get(
-            "action"
-        )
 
 
         # ==================================================
@@ -105,7 +101,7 @@ class WorkflowEngine:
 
 
     # ==================================================
-    # IDLE
+    # IDLE STATE
     # ==================================================
 
     def _process_idle(self, command):
@@ -135,12 +131,13 @@ class WorkflowEngine:
 
                 return {
                     "success": False,
-                    "response": "I could not open Telegram."
+                    "response":
+                        "I could not open Telegram."
                 }
 
 
             # ------------------------------------------
-            # Move to next conversational step
+            # Telegram opened
             # ------------------------------------------
 
             self.state = (
@@ -158,6 +155,10 @@ class WorkflowEngine:
 
         # ----------------------------------------------
         # COMPLETE TELEGRAM MESSAGE COMMAND
+        #
+        # Example:
+        #
+        # send a message to Moon saying hello
         # ----------------------------------------------
 
         if action == "telegram_send_message":
@@ -229,12 +230,58 @@ class WorkflowEngine:
             return {
                 "success": False,
                 "response":
-                    "Please tell me the Telegram chat name."
+                    "Please tell me the Telegram "
+                    "chat or channel name."
             }
 
 
         chat = chat.strip()
 
+
+        # ==================================================
+        # NATURAL VOICE SEARCH COMMANDS
+        # ==================================================
+
+        prefixes = [
+            "search ",
+            "find ",
+            "open ",
+            "go to ",
+            "message "
+        ]
+
+
+        chat_lower = chat.lower()
+
+
+        for prefix in prefixes:
+
+            if chat_lower.startswith(prefix):
+
+                chat = chat[
+                    len(prefix):
+                ].strip()
+
+                break
+
+
+        # ----------------------------------------------
+        # Make sure a name remains
+        # ----------------------------------------------
+
+        if not chat:
+
+            return {
+                "success": False,
+                "response":
+                    "Please tell me the Telegram "
+                    "chat or channel name."
+            }
+
+
+        # ==================================================
+        # SEARCH TELEGRAM
+        # ==================================================
 
         print(
             f"WORKFLOW: Searching Telegram for {chat}..."
@@ -242,42 +289,26 @@ class WorkflowEngine:
 
 
         # ----------------------------------------------
-        # Create search command
+        # Import Telegram search service
         # ----------------------------------------------
 
-        search_command = {
-            "action":
-                "telegram_send_message",
-
-            "chat":
-                chat,
-
-            "message":
-                ""
-        }
+        from app.services.telegram.search_chat import (
+            telegram_search
+        )
 
 
         # ----------------------------------------------
-        # IMPORTANT
-        #
-        # We cannot use telegram_send_message here
-        # because we don't have a message yet.
-        #
-        # Instead, call Telegram services directly.
-        # ----------------------------------------------
-
-        from app.services.telegram.open import telegram_service
-        from app.services.telegram.search_chat import telegram_search
-
-
-        # ----------------------------------------------
-        # Search Telegram
+        # Search
         # ----------------------------------------------
 
         found = telegram_search.search(
             chat
         )
 
+
+        # ----------------------------------------------
+        # Chat not found
+        # ----------------------------------------------
 
         if not found:
 
@@ -290,16 +321,16 @@ class WorkflowEngine:
             }
 
 
-        # ----------------------------------------------
-        # Save chat
-        # ----------------------------------------------
+        # ==================================================
+        # SAVE CURRENT CHAT
+        # ==================================================
 
         self.telegram_chat = chat
 
 
-        # ----------------------------------------------
-        # Move to message state
-        # ----------------------------------------------
+        # ==================================================
+        # MOVE TO MESSAGE STATE
+        # ==================================================
 
         self.state = (
             "waiting_for_telegram_message"
@@ -326,13 +357,17 @@ class WorkflowEngine:
         command
     ):
 
+        # ----------------------------------------------
+        # Get message
+        # ----------------------------------------------
+
         message = command.get(
             "message"
         )
 
 
         # ----------------------------------------------
-        # Plain voice/text input
+        # Plain voice input
         # ----------------------------------------------
 
         if not message:
@@ -354,11 +389,22 @@ class WorkflowEngine:
         message = message.strip()
 
 
-        # ----------------------------------------------
-        # Import message service
-        # ----------------------------------------------
+        if not message:
 
-        from app.services.telegram.send_message import telegram_message
+            return {
+                "success": False,
+                "response":
+                    "Please tell me what you want to send."
+            }
+
+
+        # ==================================================
+        # SEND TELEGRAM MESSAGE
+        # ==================================================
+
+        from app.services.telegram.send_message import (
+            telegram_message
+        )
 
 
         print(
@@ -367,14 +413,14 @@ class WorkflowEngine:
         )
 
 
-        # ----------------------------------------------
-        # Send message
-        # ----------------------------------------------
-
         sent = telegram_message.send(
             message
         )
 
+
+        # ----------------------------------------------
+        # Sending failed
+        # ----------------------------------------------
 
         if not sent:
 
@@ -385,11 +431,15 @@ class WorkflowEngine:
             }
 
 
+        # ----------------------------------------------
+        # Save chat before reset
+        # ----------------------------------------------
+
         chat = self.telegram_chat
 
 
         # ----------------------------------------------
-        # Reset workflow
+        # Conversation completed
         # ----------------------------------------------
 
         self.reset()
