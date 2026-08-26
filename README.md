@@ -61,7 +61,7 @@ python test_currency_detection.py
 Point your camera at a real banknote.
 
 
-
+######### 
 
 Add a confidence filter + sentence cleanup
 
