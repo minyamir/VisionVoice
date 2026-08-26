@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+ HEAD
 .\venv\Scripts\Activate.ps1      
 
 What happened during training?
