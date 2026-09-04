@@ -20,3 +20,21 @@ __pycache__/
 # IDE files
 .vscode/
 .idea/
+
+
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+.env
+
+.vscode/
+.idea/
+
+*.pt
+*.onnx
+*.pth
+
+uploads/
+logs/

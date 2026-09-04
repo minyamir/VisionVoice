@@ -1,45 +1,32 @@
 from fastapi import FastAPI
 
-from app.config import settings
 from app.api.router import router
-
-from app.database.database import (
-    connect_database,
-    close_database
-)
-
-from app.core.logger import log
-
 
 
 app = FastAPI(
-
-    title=settings.APP_NAME,
-
-    version=settings.APP_VERSION
-
+    title="VisionVoice-AI",
+    description="Voice Assistant for Blind and Visually Impaired Users",
+    version="1.0.0"
 )
 
 
-
-@app.on_event("startup")
-async def startup():
-
-    log.info(
-        "Starting VisionVoice-AI"
-    )
-
-    await connect_database()
-
-
-
-@app.on_event("shutdown")
-async def shutdown():
-
-    await close_database()
-
-
+# ==========================================================
+# API ROUTES
+# ==========================================================
 
 app.include_router(
     router
 )
+
+
+# ==========================================================
+# ROOT
+# ==========================================================
+
+@app.get("/")
+def root():
+
+    return {
+        "success": True,
+        "message": "VisionVoice-AI API is running."
+    }

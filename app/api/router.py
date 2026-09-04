@@ -1,21 +1,27 @@
 from fastapi import APIRouter
 
-
-router = APIRouter()
-
-
-@router.get("/")
-async def home():
-
-    return {
-        "message":
-        "VisionVoice-AI API Running"
-    }
+from app.api.routes import command
+from app.api.routes import vision
 
 
-@router.get("/health")
-async def health():
+router = APIRouter(
+    prefix="/api"
+)
 
-    return {
-        "status": "healthy"
-    }
+
+# ==========================================================
+# COMMAND ROUTE
+# ==========================================================
+
+router.include_router(
+    command.router
+)
+
+
+# ==========================================================
+# VISION ROUTE
+# ==========================================================
+
+router.include_router(
+    vision.router
+)
