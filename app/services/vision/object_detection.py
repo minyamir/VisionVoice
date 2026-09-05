@@ -9,8 +9,14 @@ class ObjectDetector:
     def __init__(self):
         print("Loading YOLO model...")
 
+        # Use the available CPU cores
+        cpu_count = os.cpu_count() or 1
+
+        torch.set_num_threads(cpu_count)
+        torch.set_num_interop_threads(min(4, cpu_count))
+
         print("===== HARDWARE INFO =====")
-        print("CPU count:", os.cpu_count())
+        print("CPU count:", cpu_count)
         print("PyTorch version:", torch.__version__)
         print("CUDA available:", torch.cuda.is_available())
         print("PyTorch threads:", torch.get_num_threads())
