@@ -13,6 +13,8 @@ class ObjectDetector:
         print("CPU count:", os.cpu_count())
         print("PyTorch version:", torch.__version__)
         print("CUDA available:", torch.cuda.is_available())
+        print("PyTorch threads:", torch.get_num_threads())
+        print("PyTorch interop threads:", torch.get_num_interop_threads())
 
         if torch.cuda.is_available():
             print("CUDA device:", torch.cuda.get_device_name(0))
@@ -26,10 +28,6 @@ class ObjectDetector:
         print("YOLO model loaded successfully.")
 
     def detect(self, frame):
-        """
-        Detect objects in a single frame.
-        Returns the raw YOLO results.
-        """
 
         start = time.perf_counter()
 
@@ -47,5 +45,4 @@ class ObjectDetector:
         return results
 
 
-# Singleton instance
 object_detector = ObjectDetector()
