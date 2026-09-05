@@ -1,5 +1,6 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, UploadFile, File
 import cv2
+import numpy as np
 
 from app.services.vision.camera import camera_service
 from app.services.vision.object_detection import object_detector
@@ -348,3 +349,115 @@ def navigation():
         camera_service.release()
         
     
+    
+    
+    
+    # ==========================================================
+# OBJECT DETECTION FROM UPLOADED IMAGE
+# ==========================================================
+@router.post("/detect-image")
+async def detect_image(file: UploadFile = File(...)):
+
+    try:
+
+        print("IMAGE API: Receiving image...")
+
+        # --------------------------------------------------
+        # Read uploaded image
+        # --------------------------------------------------
+
+        image_data = await file.read()
+
+        print(
+            f"IMAGE API: Received {len(image_data)} bytes."
+        )
+
+        # --------------------------------------------------
+        # Convert bytes to NumPy array
+        # --------------------------------------------------
+
+        np_array = np.frombuffer(
+            image_data,
+            np.uint8
+        )
+
+        # --------------------------------------------------
+        # Decode image using OpenCV
+        # --------------------------------------------------
+
+        frame = cv2.imdecode(
+            np_array,
+            cv2.IMREAD_COLOR
+        )
+
+        if frame is None:
+
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid image."
+            )
+
+        print(
+            f"IMAGE API: Image decoded successfully. "
+            f"Size = {frame.shape}"
+        )
+
+        # --------------------------------------------------
+        # YOLO DETECTION
+        # --------------------------------------------------
+
+        print(
+            "IMAGE API: Running YOLO..."
+        )
+
+        results = object_detector.detect(
+            frame
+        )
+
+        # --------------------------------------------------
+        # SCENE ANALYSIS
+        # --------------------------------------------------
+
+        objects = scene_analyzer.describe(
+            results
+        )
+
+        print(
+            f"IMAGE API: Detected objects = {objects}"
+        )
+
+        # --------------------------------------------------
+        # NAVIGATION
+        # --------------------------------------------------
+
+        navigation = navigator.analyze(
+            objects
+        )
+
+        print(
+            f"IMAGE API: Navigation = {navigation}"
+        )
+
+        # --------------------------------------------------
+        # RESPONSE
+        # --------------------------------------------------
+
+        return {
+            "success": True,
+            "objects": objects,
+            "navigation": navigation
+        }
+
+    except HTTPException:
+        raise
+
+    except Exception as e:
+
+        print(
+            f"IMAGE API ERROR: {e}"
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )
